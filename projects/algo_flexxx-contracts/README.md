@@ -1,4 +1,4 @@
-# algo_flexxx-contracts
+# Algo_flexxx-contracts
 
 This project has been generated using AlgoKit. See below for default getting started instructions.
 

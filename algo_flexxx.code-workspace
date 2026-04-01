@@ -5,10 +5,10 @@
       "name": "ROOT"
     },
     {
-      "path": "./projects/algo_flexxx-contracts"
+      "path": "./projects/Algo_flexxx-contracts"
     },
     {
-      "path": "./projects/algo_flexxx-frontend"
+      "path": "./projects/Algo_flexxx-frontend"
     }
   ],
   "settings": {
@@ -56,9 +56,9 @@
         "configurations": [
           {
             "name": "Deploy contracts",
-            "folder": "algo_flexxx-contracts"
+            "folder": "Algo_flexxx-contracts"
           },
-          { "name": "Run dApp", "folder": "algo_flexxx-frontend" }
+          { "name": "Run dApp", "folder": "Algo_flexxx-frontend" }
         ],
         "presentation": {
           "hidden": false,

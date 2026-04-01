@@ -1,74 +1,141 @@
-// src/components/Home.tsx
 import { useWallet } from '@txnlab/use-wallet-react'
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import ConnectWallet from './components/ConnectWallet'
-import Transact from './components/Transact'
-import AppCalls from './components/AppCalls'
+import Dashboard from './pages/Dashboard'
+import Bills from './pages/Bills'
+import CreateBill from './pages/CreateBill'
+import Members from './pages/Members'
+import Payment from './pages/Payment'
+import History from './pages/History'
+import Settlement from './pages/Settlement'
+import './styles/globals.css'
 
-interface HomeProps {}
+type PageType = 'dashboard' | 'bills' | 'create' | 'members' | 'payment' | 'history' | 'settlement'
 
-const Home: React.FC<HomeProps> = () => {
-  const [openWalletModal, setOpenWalletModal] = useState<boolean>(false)
-  const [openDemoModal, setOpenDemoModal] = useState<boolean>(false)
-  const [appCallsDemoModal, setAppCallsDemoModal] = useState<boolean>(false)
+interface HomeProps {
+  currentNetwork?: 'testnet' | 'mainnet' | 'localnet'
+  onNetworkChange?: (network: 'testnet' | 'mainnet' | 'localnet') => void
+}
+
+const Home: React.FC<HomeProps> = ({ currentNetwork = 'testnet', onNetworkChange }) => {
+  const [currentPage, setCurrentPage] = useState<PageType>('dashboard')
+  const [openWalletModal, setOpenWalletModal] = useState(false)
+  const [network, setNetwork] = useState<'testnet' | 'mainnet' | 'localnet'>(currentNetwork)
   const { activeAddress } = useWallet()
 
-  const toggleWalletModal = () => {
-    setOpenWalletModal(!openWalletModal)
+  const switchNetwork = (net: 'testnet' | 'mainnet' | 'localnet') => {
+    setNetwork(net)
+    onNetworkChange?.(net)
   }
 
-  const toggleDemoModal = () => {
-    setOpenDemoModal(!openDemoModal)
+  const pages = {
+    dashboard: <Dashboard />,
+    bills: <Bills />,
+    create: <CreateBill />,
+    members: <Members />,
+    payment: <Payment />,
+    history: <History />,
+    settlement: <Settlement />
   }
 
-  const toggleAppCallsModal = () => {
-    setAppCallsDemoModal(!appCallsDemoModal)
+  const navItems = [
+    { id: 'dashboard', icon: '⬡', label: 'Dashboard', section: 'Main' },
+    { id: 'bills', icon: '📋', label: 'Bills', section: 'Main', badge: 3 },
+    { id: 'create', icon: '＋', label: 'Create Bill', section: 'Main' },
+    { id: 'members', icon: '👥', label: 'Members', section: 'Manage' },
+    { id: 'payment', icon: '⚡', label: 'Pay Now', section: 'Manage' },
+    { id: 'history', icon: '🕐', label: 'History', section: 'Manage' },
+    { id: 'settlement', icon: '🔗', label: 'Settlement Board', section: 'On-chain' }
+  ]
+
+  const handlePageClick = (pageId: string) => {
+    setCurrentPage(pageId as PageType)
+  }
+
+  const handleWalletBadgeClick = () => {
+    setOpenWalletModal(true)
   }
 
   return (
-    <div className="hero min-h-screen bg-teal-400">
-      <div className="hero-content text-center rounded-lg p-6 max-w-md bg-white mx-auto">
-        <div className="max-w-md">
-          <h1 className="text-4xl">
-            Welcome to <div className="font-bold">AlgoKit 🙂</div>
-          </h1>
-          <p className="py-6">
-            This starter has been generated using official AlgoKit React template. Refer to the resource below for next steps.
-          </p>
-
-          <div className="grid">
-            <a
-              data-test-id="getting-started"
-              className="btn btn-primary m-2"
-              target="_blank"
-              href="https://github.com/algorandfoundation/algokit-cli"
-            >
-              Getting started
-            </a>
-
-            <div className="divider" />
-            <button data-test-id="connect-wallet" className="btn m-2" onClick={toggleWalletModal}>
-              Wallet Connection
-            </button>
-
-            {activeAddress && (
-              <button data-test-id="transactions-demo" className="btn m-2" onClick={toggleDemoModal}>
-                Transactions Demo
-              </button>
-            )}
-
-            {activeAddress && (
-              <button data-test-id="appcalls-demo" className="btn m-2" onClick={toggleAppCallsModal}>
-                Contract Interactions Demo
-              </button>
-            )}
+    <div className="app-shell">
+      {/* SIDEBAR */}
+      <nav className="sidebar">
+        {/* LOGO */}
+        <div className="logo-area">
+          <div className="logo">
+            ALGOFLEXXX
+            <span>SETTLEMENT ENGINE v1.0</span>
           </div>
-
-          <ConnectWallet openModal={openWalletModal} closeModal={toggleWalletModal} />
-          <Transact openModal={openDemoModal} setModalState={setOpenDemoModal} />
-          <AppCalls openModal={appCallsDemoModal} setModalState={setAppCallsDemoModal} />
         </div>
-      </div>
+
+        {/* WALLET BADGE */}
+        <div className="wallet-badge" onClick={handleWalletBadgeClick}>
+          <div className="wallet-status">
+            <div className={`wallet-dot ${activeAddress ? 'connected' : ''}`}></div>
+            <span>{activeAddress ? 'Connected' : 'Not Connected'}</span>
+          </div>
+          <div className="wallet-addr">
+            {activeAddress ? `${activeAddress.slice(0, 8)}...${activeAddress.slice(-8)}` : 'Click to connect wallet'}
+          </div>
+          {activeAddress && <div className="wallet-balance">Connected Account</div>}
+        </div>
+
+        {/* NAVIGATION */}
+        <div className="nav">
+          {['Main', 'Manage', 'On-chain'].map(section => (
+            <div key={section}>
+              <div className="nav-section-label">{section}</div>
+              {navItems
+                .filter(item => item.section === section)
+                .map(item => (
+                  <button
+                    key={item.id}
+                    className={`nav-item ${currentPage === item.id ? 'active' : ''}`}
+                    onClick={() => handlePageClick(item.id)}
+                  >
+                    <span className="nav-icon">{item.icon}</span>
+                    {item.label}
+                    {item.badge && <span className="nav-badge">{item.badge}</span>}
+                  </button>
+                ))}
+            </div>
+          ))}
+        </div>
+
+        {/* NETWORK SELECTOR */}
+        <div className="sidebar-footer">
+          <div style={{ fontSize: '10px', fontFamily: 'var(--font-mono)', color: 'var(--gray3)', marginBottom: '8px', letterSpacing: '1px', textTransform: 'uppercase' }}>
+            Network
+          </div>
+          <div className="network-selector">
+            {['testnet', 'mainnet', 'localnet'].map(net => (
+              <button
+                key={net}
+                className={`net-btn ${network === net ? 'active' : ''}`}
+                onClick={() => switchNetwork(net)}
+              >
+                {net === 'testnet' ? 'TESTNET' : net === 'mainnet' ? 'MAINNET' : 'LOCAL'}
+              </button>
+            ))}
+          </div>
+          <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <span className="chain-pill">
+              <span className="chain-dot"></span>
+              <span>
+                {network === 'testnet' ? 'Algorand Testnet' : network === 'mainnet' ? 'Algorand Mainnet' : 'AlgoKit LocalNet'}
+              </span>
+            </span>
+          </div>
+        </div>
+      </nav>
+
+      {/* MAIN CONTENT */}
+      <main className="main">
+        <div className="page-content">{pages[currentPage]}</div>
+      </main>
+
+      {/* WALLET MODAL */}
+      <ConnectWallet openModal={openWalletModal} closeModal={() => setOpenWalletModal(false)} network={network} onNetworkChange={switchNetwork} />
     </div>
   )
 }

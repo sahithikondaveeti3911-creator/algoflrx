@@ -6,4 +6,4 @@ type = 'workspace'
 projects_root_path = 'projects'
 
 [project.run]
-build = ['algo_flexxx-contracts', 'algo_flexxx-frontend']
+build = ['Algo_flexxx-contracts', 'Algo_flexxx-frontend']

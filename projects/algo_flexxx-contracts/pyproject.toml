@@ -1,5 +1,5 @@
 [tool.poetry]
-name = "algo_flexxx-contracts"
+name = "Algo_flexxx-contracts"
 version = "0.1.0"
 description = "Algorand smart contracts"
 authors = ["sahithi <sahithikondaveeti3911@gmail.com>"]
